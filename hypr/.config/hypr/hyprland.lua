@@ -52,7 +52,7 @@ hl.window_rule({ name = "fix-xwayland-drags", match = { class = "^$", title = "^
 hl.workspace_rule({ workspace = "special:S", layout = "scrolling" })
 
 -- KEYBINDS
-local uwsm = "uwsm app -- "; local mainMod = "SUPER"
+local mainMod = "SUPER"; local uwsm = "uwsm app -- "
 ---- waybar signals
 local WB_ANIM = 5; local WB_IDLE = 6
 local function wb_signal(n) hl.dispatch(hl.dsp.exec_cmd("pkill -SIGRTMIN+" .. n .. " waybar")) end
@@ -70,8 +70,8 @@ hl.bind(mainMod .. " + E",       hl.dsp.exec_cmd(uwsm .. "dolphin"))
 hl.bind(mainMod .. " + F",       hl.dsp.exec_cmd(uwsm .. "firefox"))
 hl.bind(mainMod .. " + Escape",  hl.dsp.exec_cmd(uwsm .. "kitty -o confirm_os_window_close=0 btop"))
 hl.bind(mainMod .. " + U",       hl.dsp.exec_cmd("kitty -o confirm_os_window_close=0 sh -c 'kitten unicode-input | tr -d \"\\n\" | wl-copy'", { float = true }))
-hl.bind(mainMod .. " + V",       hl.dsp.exec_cmd("cliphist list | walker --dmenu | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + Super_L", hl.dsp.exec_cmd("nc -U /run/user/1000/walker/walker.sock || (walker --gapplication-service && nc -U /run/user/1000/walker/walker.sock)"))
+hl.bind(mainMod .. " + V",       hl.dsp.exec_cmd("cliphist list | tofi | cliphist decode | wl-copy"))
+hl.bind(mainMod .. " + Super_L", hl.dsp.exec_cmd("if pgrep -x tofi-run >/dev/null; then pkill -x tofi-run; else cmd=$(tofi-run); [ -n \"$cmd\" ] && hyprctl dispatch \"hl.dsp.exec_cmd('$cmd')\"; fi"))
 hl.bind(mainMod .. " + A",       function() hl.config({ animations = { enabled = not hl.get_config("animations.enabled")}}); wb_signal(WB_ANIM) end)
 hl.bind(mainMod .. " + I",       wb_cmd("pkill hypridle || hypridle", WB_IDLE))
 hl.bind(mainMod .. " + Y",         hl.dsp.exec_cmd("swaync-client -t"))
