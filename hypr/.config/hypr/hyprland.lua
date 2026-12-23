@@ -14,14 +14,13 @@ local restart = function(...)	for _, v in ipairs({...}) do hl.exec_cmd("pkill " 
 local start = function(...) for _, v in ipairs({...}) do hl.exec_cmd("pidof " .. tostring(v) .. " || " .. tostring(v)) end end
 local toggle = function(...) for _, v in ipairs({...}) do hl.exec_cmd("pkill " .. tostring(v) .. " || " .. tostring(v)) end end
 hl.on("hyprland.start", function()
-	restart("waybar", "hyprpaper", "hypridle", "hyprsunset", "syncthing", "swaync")
+	restart("waybar", "hyprpaper", "hypridle", "hyprsunset", "syncthing", "swaync", "ibus start --type wayland")
 	hl.exec_cmd("easyeffects --service-mode -w")
 	hl.exec_cmd("wl-paste --watch cliphist store")
 end)
 hl.on("config.reloaded", function()
-	restart("waybar", "hyprpaper", "swaync")
+	restart("waybar", "hyprpaper", "swaync", "ibus start --type wayland")
 	start("hypridle", "hyprsunset", "syncthing")
-	hl.exec_cmd("pkill walker; walker --gapplication-service")
 end)
 ---- https://github.com/hyprwm/Hyprland/issues/2614
 hl.exec_cmd("systemd-inhibit --who=\"Hyprland config\" --why=\"wlogout keybind\" --what=handle-power-key --mode=block sleep infinity & echo $! > /tmp/.hyprland-systemd-inhibit")
@@ -33,6 +32,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland") -- qt theming
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("XDG_MENU_PREFIX", "plasma-") -- dolphin mime fix
+hl.env("GTK_IM_MODULE", "ibus")
+hl.env("QT_IM_MODULE", "ibus")
 
 -- PERMS
 hl.config({ ecosystem = { enforce_permissions = true } })
@@ -47,6 +48,8 @@ hl.window_rule({ name = "yt-opacity", match = { class = "firefox", title = ".*(Y
 hl.window_rule({ name = "float-pop-outs", match = { class = "firefox", title = "Picture-in-Picture" }, float = true, keep_aspect_ratio = true })
 hl.window_rule({ name = "pin-border", match = { pin = true }, border_size = hl.get_config("general.border_size") + 2 })
 hl.window_rule({ name = "fix-xwayland-drags", match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false }, no_focus = true })
+hl.window_rule({ name = "ibus-mozc", match = { class = "^(ibus-ui-gtk3)$"}, no_focus = true, float = true, size = "100 100", move = "monitor_w*.5 monitor_h-100" })
+-- hl.window_rule({ name = "obsidian-min-width", match = { class = "md.obsidian.Obsidian", initial_title = "Obsidian" }, min_size = "1100 1" })
 -- hl.window_rule({ name = "center-floats", match = { float = true }, center = true })
 -- hl.window_rule({ name = "inhibit-idle", match = {fullscreen = true }, idle_inhibit = "fullscreen" })
 hl.workspace_rule({ workspace = "special:S", layout = "scrolling" })
@@ -65,13 +68,15 @@ hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprshutdown"))
 ---- execs
 hl.bind(mainMod .. " + R",       hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mainMod .. " + L",       hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mainMod .. " + T",       hl.dsp.exec_cmd(uwsm .. "kitty"))
+hl.bind(mainMod .. " + T",         hl.dsp.exec_cmd(uwsm .. "kitty"))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(uwsm .. "kitty", { float = true }))
 hl.bind(mainMod .. " + E",       hl.dsp.exec_cmd(uwsm .. "dolphin"))
 hl.bind(mainMod .. " + F",       hl.dsp.exec_cmd(uwsm .. "firefox"))
 hl.bind(mainMod .. " + Escape",  hl.dsp.exec_cmd(uwsm .. "kitty -o confirm_os_window_close=0 btop"))
 hl.bind(mainMod .. " + U",       hl.dsp.exec_cmd("kitty -o confirm_os_window_close=0 sh -c 'kitten unicode-input | tr -d \"\\n\" | wl-copy'", { float = true }))
 hl.bind(mainMod .. " + V",       hl.dsp.exec_cmd("cliphist list | tofi | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + Super_L", hl.dsp.exec_cmd("if pgrep -x tofi-run >/dev/null; then pkill -x tofi-run; else cmd=$(tofi-run); [ -n \"$cmd\" ] && hyprctl dispatch \"hl.dsp.exec_cmd('$cmd')\"; fi"))
+hl.bind(mainMod .. " + Super_L", hl.dsp.exec_cmd("if pgrep -x tofi-run >/dev/null; then pkill -x tofi-run; else cmd=$(tofi-run); [ -n \"$cmd\" ] && hyprctl dispatch \"hl.dsp.exec_cmd('$cmd')\"; fi"), { release = true })
+hl.bind(mainMod .. " + Space",   hl.dsp.exec_cmd("ibus engine $(echo \"mozc-jp\nxkb:de::deu\" | grep -v $(ibus engine))"))
 hl.bind(mainMod .. " + A",       function() hl.config({ animations = { enabled = not hl.get_config("animations.enabled")}}); wb_signal(WB_ANIM) end)
 hl.bind(mainMod .. " + I",       wb_cmd("pkill hypridle || hypridle", WB_IDLE))
 hl.bind(mainMod .. " + Y",         hl.dsp.exec_cmd("swaync-client -t"))
